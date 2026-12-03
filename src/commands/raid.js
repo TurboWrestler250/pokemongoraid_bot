@@ -67,6 +67,29 @@ export function raidCommand(bot) {
 
     raid.setIdMessagge(sendMessage.message_id);
     raids.push(raid);
+
+    // Verifica e tenta di fissare il messaggio
+    const canPin = await checkPinPermission(ctx);
+
+    if (canPin === false) {
+      await ctx.reply(
+        `Non ho i permessi per fissare questo messaggio ${sendMessage.message_id} nella chat. È possibile modificare questo valore nella lista permessi`
+      );
+    } else {
+      try {
+        // Tenta di fissare il messaggio del raid
+        await ctx.pinChatMessage(sendMessage.message_id, {
+          //disable_notification: true // Opzionale: non inviare notifica agli utenti
+        });
+      } catch (err) {
+        console.error("Errore durante il pin del raid:", err);
+
+        await ctx.reply(
+          `Non ho i permessi per fissare questo messaggio ${sendMessage.message_id} nella chat. È possibile modificare questo valore nella lista permessi`
+        );
+      }
+    }
+
     console.log(`Associato Raid ${raid.getId()} al messaggio ${raid.getIdMessagge()}`);
 
     // console.log(`Raid appena creato:`, typeof(raid), raid.toJSON());
@@ -141,6 +164,11 @@ async function closeRaid(bot, ctx, raid) {
           reply_markup: new InlineKeyboard() // Rimuovi la tastiera
         }
       );
+
+      // Rimuove il messaggio dai messaggi fissati
+      await ctx.unpinChatMessage(messageId);
+      console.log(`Messaggio ${messageId} rimosso dai messaggi fissati`);
+
     } catch (err) {
       console.error(`Errore durante la chiusura del raid ${raidId}:`, err);
     }
@@ -151,4 +179,28 @@ async function closeRaid(bot, ctx, raid) {
   // raidMessageMap.delete(raidId);
   
   console.log(`Raid ${raidId} eliminato dalla memoria`);
+}
+
+async function checkPinPermission(ctx) {
+  try {
+    const member = await ctx.getChatMember(ctx.me.id);
+
+    // Il bot non è amministratore
+    if (member.status !== "administrator" && member.status !== "creator") {
+      return false;
+    }
+
+    // Nei gruppi normali il controllo del permesso specifico
+    // can_pin_messages non è disponibile
+    if (ctx.chat.type === "group") {
+      return true;
+    }
+
+    // Nei supergruppi e negli altri contesti
+    return member.status === "creator" || member.can_pin_messages === true;
+
+  } catch (err) {
+    console.error("Errore durante il controllo dei permessi:", err);
+    return null;
+  }
 }
