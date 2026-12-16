@@ -49,7 +49,7 @@ if (process.env.NODE_ENV === "production") {
 // COMANDI del bot
 await listenerCommands(bot);
 raidCommand(bot);
-raidsCommand(bot);
+// raidsCommand(bot);
 tagCommand(bot);
 noteCommand(bot);
 callback(bot);
