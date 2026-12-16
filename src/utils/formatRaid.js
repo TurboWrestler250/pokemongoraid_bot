@@ -5,7 +5,7 @@ export async function formatRaid(raid) {
   if (!raid.getPokemon()) return "Errore: Pokemon non specificato.";
 
   const pokemon = await dataPokemon(raid.getPokemon().toLowerCase());
-  const link = `https://db.pokemongohub.net/pokemon/${pokemon.id}/`;
+  const link = `https://db.pokemongohub.net/pokemon/${pokemon.id}`;
 
   const players = raid.getPlayers()
     .map((p, i) => `${i + 1}. ${p.icon} ${p.name}${p.count > 1 ? " +" + (p.count - 1) : ""}`)
@@ -19,7 +19,7 @@ export async function formatRaid(raid) {
 \`Palestra : \`${raid.getGym()}
 \`Coord.   : \`\`${raid.getLatitudine().toFixed(6)}, ${raid.getLongitudine().toFixed(6)}\`
 \`Location : \`_${"Gorizia"}_
-\`Ritrovo  : \`**${raid.getTimeStart()}**
+\`Ritrovo  : \`\*${raid.getTimeStart()}\*
 \`Scadenza : \`${raid.getTimeEnd() || "?"}
 \`      ───────\`
 ${totalPlayers} giocatori confermati:
@@ -28,10 +28,10 @@ ${players || "Nessuno ancora"}
 _${raid.getNotes() ? raid.getNotes() : ""}_
 \`      ───────\`
 Creatore: \`${raid.getCreator()}\`
-ID Raid: \`${raid.getId()}\``;
-}
+ID Raid: \`${raid.getId()}\`
+`;}
 
-// Funzione helper per escapare caratteri speciali in MarkdownV2
+// Funzione helper per fare escape dei caratteri speciali in MarkdownV2
 function escapeMarkdown(text) {
   if (!text) return "";
   return text.toString()
