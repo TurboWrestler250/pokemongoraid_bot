@@ -1,5 +1,4 @@
 import { formatRaid } from "../utils/formatRaid.js";
-import { pinMessage } from "../utils/pinMessage.js";
 import { raidKeyboard } from "../utils/keyboards.js";
 
 import { raids } from '../commands/raid.js';
@@ -146,9 +145,6 @@ async function sendUpdateMessage(ctx, raid) {
 
         // Cancella il messaggio raid originale
         await ctx.deleteMessage();
-
-        // Fissa nuovamente il messaggio
-        await pinMessage(ctx, newMessage.message_id);
 
         return ctx.answerCallbackQuery({
             text: "🔄 Raid aggiornato!"
