@@ -39,6 +39,15 @@ npm audit
 *Riduce duplicazioni nell'albero delle dpendenze*
 npm dedupe
 
+#### 4 Comandi del bot
+/raid [pokemon] [gym] [ora inizio] [ora fine?] [note?]
+
+/tag [note?]
+
+/delete [id?] || /delete, rispondendo a un messaggio raid
+
+/info [pokemon]
+
 # INGLESE
 ## pokemongoraid_bot
 Pokemon Go Raid Bot is a Telegram bot for manager raid in the Telegram group.
