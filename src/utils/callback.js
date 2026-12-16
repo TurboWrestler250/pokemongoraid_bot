@@ -42,7 +42,7 @@ export function callback(bot) {
 
             // 15 secondi di attesa
             if (now - lastUse < 15000) {
-                const remaining = Math.ceil((15000 - (now - lastUse)) / 1000);
+                const remaining = Math.ceil((10000 - (now - lastUse)) / 1000);
                 return ctx.answerCallbackQuery({
                     text: `⏳ Puoi aggiornare di nuovo tra ${remaining} secondi.`,
                     show_alert: true
@@ -64,7 +64,7 @@ function handleJoin(raid, userId, name, username, icon, ctx) {
     if (!players) {
         // Aggiungi un nuovo player usando il metodo addPlayer
         raid.addPlayer({ userId, name, username, icon, count: 1 });
-        return sendUpdateMessage(ctx, raid);
+        return updateMessage(ctx, raid);
     } else {
         // Aggiorna il player esistente
         if (players.icon === icon) {
@@ -84,7 +84,7 @@ function handleLeave(raid, userId, name, username, icon, ctx) {
     if (!players) {
         // Aggiungi un nuovo player usando il metodo addPlayer
         raid.addPlayer({ userId, name, username, icon, count: 1 });
-        return sendUpdateMessage(ctx, raid);
+        return updateMessage(ctx, raid);
     } else if (players.count > 1) {
         // Decrementa il contatore
         raid.updatePlayer(userId, { count: players.count - 1 });
