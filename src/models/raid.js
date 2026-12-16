@@ -42,8 +42,17 @@ class Raid {
     getNotes() { return this.#notes; }
     getCreator() { return this.#creator_first_name; }
 
+    setIdMessage(id) {
+        this.#id_messagge = id;
+        this.#updated_at = new Date().toLocaleString();}
+
     setPokemon(name) {
         this.#pokemon = name;
+        this.#updated_at = new Date().toLocaleString();
+    }
+
+    setNotes(notes) {
+        this.#notes = notes;
         this.#updated_at = new Date().toLocaleString();
     }
 
@@ -66,7 +75,6 @@ class Raid {
         };
     }
 
-    setIdMessagge(id) { this.#id_messagge = id; }
 
     addPlayer(player) {
         this.#players.push(player);
