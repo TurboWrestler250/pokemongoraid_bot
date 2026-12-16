@@ -18,7 +18,7 @@ import { callback } from "./utils/callback.js";
 import { readGoogleSheet } from "./utils/gyms.js";
 import { listenerCommands } from "./utils/listenerCommands.js";
 
-import { getTimestamp } from "../utils/timestamp.js";
+import { getTimestamp } from "./utils/timestamp.js";
 
 dotenv.config();
 
