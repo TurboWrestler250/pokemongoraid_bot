@@ -9,7 +9,7 @@ import { raidKeyboard } from "../utils/keyboards.js";
 
 import { getTimestamp } from "../utils/timestamp.js";
 
-export const raids = []; // Struttura dei raid memorizzati in memoria
+export const raids = []; // array di raid, non map
 
 // import { fetchBosses } from '../ScrapedDuck/ScrapedDuck-mio.js';
 
@@ -142,9 +142,9 @@ async function closeRaid(bot, ctx, raid) {
         messageId,
         closedMessage,
         {
+          reply_markup: new InlineKeyboard(), // Rimuovi la tastiera
           parse_mode: "Markdown",
-          disable_web_page_preview: true,
-          reply_markup: new InlineKeyboard() // Rimuovi la tastiera
+          disable_web_page_preview: true
         }
       );
 

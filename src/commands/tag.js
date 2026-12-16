@@ -26,6 +26,7 @@ export function tagCommand(bot) {
 
         // Ricerca del Raid (Usando il getter)
         const raid = raids.find(r => r.getIdMessagge() === message_id);
+        
 
         if (!raid) {
             console.log(getTimestamp(), `❌ Tentativo di tag su message_id: ${message_id}`);
