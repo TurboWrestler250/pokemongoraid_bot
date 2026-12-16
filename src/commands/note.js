@@ -1,58 +1,79 @@
-// import { raids } from './raid.js';
-
+import { formatRaid } from "../utils/formatRaid.js";
+import { raids } from './raid.js';
 import { raidKeyboard } from "../utils/keyboards.js";
 
 export function noteCommand(bot) {
     bot.command("note", async (ctx) => {
-    // Controlla se si sta rispondendo a un messaggio
-    if (!ctx.message?.reply_to_message) {
-        return ctx.reply("❌ Devi rispondere a un messaggio raid per aggiornare le note.", {
-            reply_to_message_id: ctx.message?.message_id
-        });
-    } else console.log(ctx.message.reply_to_message + "\n-- fine messaggio --\n")
+        // Recupera le informazioni della chat
+        const chat = await ctx.api.getChat(ctx.chat.id);
 
-    const newNote = ctx.match?.trim();
-    if (!newNote) {
-        return ctx.reply("❌ Devi fornire il nuovo testo per le note.", {
-            reply_to_message_id: ctx.message?.message_id
-        });
-    }
+        // Recupera l'ultimo messaggio fissato
+        const pinnedMessage = chat.pinned_message;
 
-    // Trova il raid corrispondente al messaggio reply
-    const repliedMsgId = ctx.message.reply_to_message.message_id;
-    const raidEntry = Array.from(raids.values()).find(r => raidMessageMap.get(r.id) === repliedMsgId);
-	console.log(raidEntry);
+        if (!pinnedMessage) {
+            return ctx.reply("❌ Non ci sono messaggi fissati nella chat.");
+        }
 
-    if (!raidEntry) {
-        return ctx.reply("❌ Questo messaggio non è un raid valido.", {
-            reply_to_message_id: ctx.message?.message_id
-        });
-    }
+        // Recupera il message_id del messaggio fissato
+        const message_id = pinnedMessage.message_id;
 
-	// Recupera il raidId corrispondente al messaggio
-	const raidId = Array.from(raidMessageMap.entries()).find(([key, value]) => value === repliedMsgId)?.[0];
+        const newNote = ctx.match?.trim();
+        if (!newNote) {
+            return ctx.reply("❌ Devi fornire il nuovo testo per le note.");
+        }
 
-	if (!raidId) {
-		return ctx.reply("❌ Non ho trovato l'ID del raid associato.", {
-			reply_to_message_id: ctx.message?.message_id
-		});
-	}
+        // // Trova il raid corrispondente al messaggio reply
+        // const raidEntry = Array.from(raids.values()).find(r => raidMessageMap.get(r.id) === message_id);
+        // console.log(raidEntry);
 
-    // Aggiorna le note
-    raidEntry.notes = newNote;
+        // if (!raidEntry) {
+        //     return ctx.reply("❌ Questo messaggio non è un raid valido.", {
+        //         reply_to_message_id: ctx.message?.message_id
+        //     });
+        // }
 
-    // Aggiorna il messaggio originale
-    await ctx.editMessageText(escapeMarkdownV2(raidEntry.notes), {
-        reply_markup: raidKeyboard(raidId),
-        parse_mode: "MarkdownV2",
-        disable_web_page_preview: true
+        // // Recupera il raidId corrispondente al messaggio
+        // const raidId = Array.from(raidMessageMap.entries()).find(([key, value]) => value === message_id)?.[0];
+
+        // if (!raidId) {
+        // 	return ctx.reply("❌ Non ho trovato l'ID del raid associato.", {
+        // 		reply_to_message_id: ctx.message?.message_id
+        // 	});
+        // }
+
+        // Ricerca del Raid (Usando il getter)
+        const raid = raids.find(r => r.getIdMessagge() === message_id);
+
+        if (!raid) {
+            return ctx.reply("❌ Non ho trovato un raid associato al messaggio fissato.");
+        }
+
+        // Aggiorna le note
+        raid.setNotes(newNote);
+
+        // Rigenera il testo del raid
+        const updatedText = await formatRaid(raid);
+
+        try {
+            // Aggiorna il messaggio originale
+            await ctx.api.editMessageText(
+                ctx.chat.id,
+                message_id,
+                updatedText,
+                {
+                    reply_markup: raidKeyboard(raid.getId()),
+                    parse_mode: "Markdown",
+                    disable_web_page_preview: true
+                }
+            );
+
+            // Conferma all'utente
+            await ctx.reply("✅ Note aggiornate con successo!");
+        } catch (error) {
+            console.error("Error updating raid notes:", error);
+            await ctx.reply("❌ Impossibile aggiornare le note del raid.");
+        }
     });
-
-    // Conferma all'utente
-    await ctx.reply("✅ Note aggiornate con successo!", {
-        reply_to_message_id: ctx.message?.message_id
-    });
-});
 }
 
 function escapeMarkdownV2(text/*: string*/)/*: string*/ {
