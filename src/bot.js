@@ -18,6 +18,8 @@ import { callback } from "./utils/callback.js";
 import { readGoogleSheet } from "./utils/gyms.js";
 import { listenerCommands } from "./utils/listenerCommands.js";
 
+import { getTimestamp } from "../utils/timestamp.js";
+
 dotenv.config();
 
 // Leggi il JSON
@@ -31,11 +33,11 @@ let bot;
 if (process.env.NODE_ENV === "production") {
     bot = new Bot(process.env.BOT_TOKEN_PRODUCTION);
     await bot.api.setWebhook("https://pokemongoraid-bot.on.shiper.app/" + process.env.BOT_TOKEN);
-    console.log("Bot avviato in modalità webhook (production)");
+    console.log(getTimestamp(), "Bot avviato in modalità webhook (production)");
 } else if (process.env.NODE_ENV === "development") {
     bot = new Bot(process.env.BOT_TOKEN_DEVELOPMENT, { polling: true });
-    console.log("Bot avviato in modalità polling (development)");
-} else console.log("Errore nell'acquisizione della viariabile NODE_ENV");
+    console.log(getTimestamp(), "Bot avviato in modalità polling (development)");
+} else console.log(getTimestamp(), "Errore nell'acquisizione della variabile NODE_ENV");
 
 // const allowedUsers = [471651426];
 // const allowedGroups = [-4915341478];
@@ -45,6 +47,11 @@ if (process.env.NODE_ENV === "production") {
 //   }
 //   await next(); // passa al prossimo handler (comando, message, ecc.)
 // });
+
+// Gestione globale degli errori
+bot.catch((err) => {
+    console.error(getTimestamp(), "Error while handling update:", err);
+});
 
 // COMANDI del bot
 await listenerCommands(bot);
@@ -72,7 +79,7 @@ bot.command("d", async (ctx) => {
     // Manda un messaggio di conferma
     await ctx.reply(`✅ Messaggio con ID ${repliedMessageId} eliminato con successo.`);
   } catch (err) {
-    console.error("Errore:", err);
+    console.error(getTimestamp(), "Errore:", err);
     await ctx.reply("⚠️ Non sono riuscito a eliminare quel messaggio. Forse non ho i permessi?");
   }
 });
@@ -93,7 +100,7 @@ bot.command("delete", async (ctx) => {
     try {
         await ctx.api.deleteMessage(ctx.chat.id, raidMessageId);
     } catch (err) {
-        console.error("Errore cancellazione messaggio:", err);
+        console.error(getTimestamp(), "Errore cancellazione messaggio:", err);
     	await ctx.reply("Errore durante la cancellazione del messaggio: " + err.description);
     }
 
@@ -102,4 +109,4 @@ bot.command("delete", async (ctx) => {
 });
 
 bot.start({ drop_pending_updates: true });
-console.log("Bot avviato!");
+console.log(getTimestamp(), "Bot avviato!");

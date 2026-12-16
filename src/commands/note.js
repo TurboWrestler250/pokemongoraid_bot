@@ -2,6 +2,8 @@ import { formatRaid } from "../utils/formatRaid.js";
 import { raids } from './raid.js';
 import { raidKeyboard } from "../utils/keyboards.js";
 
+import { getTimestamp } from "../utils/timestamp.js";
+
 export function noteCommand(bot) {
     bot.command("note", async (ctx) => {
         // Recupera le informazioni della chat
@@ -24,7 +26,7 @@ export function noteCommand(bot) {
 
         // // Trova il raid corrispondente al messaggio reply
         // const raidEntry = Array.from(raids.values()).find(r => raidMessageMap.get(r.id) === message_id);
-        // console.log(raidEntry);
+        // console.log(getTimestamp(), raidEntry);
 
         // if (!raidEntry) {
         //     return ctx.reply("❌ Questo messaggio non è un raid valido.", {
@@ -70,7 +72,7 @@ export function noteCommand(bot) {
             // Conferma all'utente
             await ctx.reply("✅ Note aggiornate con successo!");
         } catch (error) {
-            console.error("Error updating raid notes:", error);
+            console.error(getTimestamp(), "Error updating raid notes:", error);
             await ctx.reply("❌ Impossibile aggiornare le note del raid.");
         }
     });

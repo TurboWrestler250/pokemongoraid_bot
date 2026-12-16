@@ -1,6 +1,8 @@
 import { JSDOM } from "jsdom";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "fs";
 
+import { getTimestamp } from "../utils/timestamp.js";
+
 const FILE_PATH = "./ScrapedDuck/boss-names.json";
 const LOG_PATH = "./ScrapedDuck/changes.log";
 
@@ -80,7 +82,7 @@ export async function fetchBosses() {
 
             // Json file saved
             writeFileSync(FILE_PATH, JSON.stringify(allBosses, null, 4));
-            console.log("Create boss-names.json file!");
+            console.log(getTimestamp(), "Create boss-names.json file!");
         })
         .catch(err => console.error("Errore:", err));
 }

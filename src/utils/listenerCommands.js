@@ -1,4 +1,5 @@
 import { commands } from '../bot.js';
+import { getTimestamp } from "../utils/timestamp.js";
 
 export async function listenerCommands(bot) {
     // Middleware globale: intercetta tutti i messaggi
@@ -12,7 +13,7 @@ export async function listenerCommands(bot) {
             if (commands.includes(command)) {
                 setTimeout(() => {
                     ctx.deleteMessage().catch(err => {
-                        console.error("Errore eliminando comando:", err.description || err);
+                        console.error(getTimestamp(), "Errore eliminando comando:", err.description || err);
                     });
                 }, 5000);
             }

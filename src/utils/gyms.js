@@ -1,6 +1,8 @@
 import fetch from "node-fetch";
 import { parse } from "csv-parse/sync";
 
+import { getTimestamp } from "../utils/timestamp.js";
+
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTIKmAkbVox16DFHqUK-wvsOP8-yoqs5LpKxBbz0RV-KaUpTD_99kDsfqSEB2j2xm4qGqsYopYlvVBi/pub?output=csv";
 
 let gyms = [];
@@ -14,8 +16,8 @@ export async function readGoogleSheet() {
       skip_empty_lines: true,
     });
   } catch (err) {
-    console.error("Errore leggendo il Google Sheet:", err);
-    console.log("gyms:", gyms);
+    console.error(getTimestamp(), "Errore leggendo il Google Sheet:", err);
+    console.log(getTimestamp(), "gyms:", gyms);
   }
 }
 
@@ -43,8 +45,8 @@ export function findGymByKeywords(keyword) {
 
     return null;
   } catch (err) {
-    console.error("Errore in findGymByKeywords:", err);
-    console.log("gyms:", gyms);
+    console.error(getTimestamp(), "Errore in findGymByKeywords:", err);
+    console.log(getTimestamp(), "gyms:", gyms);
     return null;
   }
 }

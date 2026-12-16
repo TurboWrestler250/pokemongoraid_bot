@@ -4,6 +4,8 @@ import { raidKeyboard } from "../utils/keyboards.js";
 
 import { raids } from '../commands/raid.js';
 
+import { getTimestamp } from "../utils/timestamp.js";
+
 const refreshCooldown = new Map(); // userId -> timestamp ultimo uso
 
 export function callback(bot) {
@@ -13,24 +15,27 @@ export function callback(bot) {
 
         const raid = raids.find(r => r.getId() === Number(raidId));
 
-        console.log(ctx.callbackQuery.data, raid.getId());
-
+        // Controlla se il raid esiste ancora
+        // avvio il codice, creo un raid, stop il progetto, riavvio, schiaccio un pulsante inline e genera errore
         if (!raid) {
-            console.log(`Raid non trovato per ID: ${raidId} e message_id: ${raid.getId()}`);
-            return ctx.answerCallbackQuery("Raid non trovato!");
+            console.log(getTimestamp(), `Raid non trovato per ID: ${raidId}`);
+            return ctx.answerCallbackQuery({
+                text: "❌ Questo raid non è più disponibile.",
+                show_alert: true
+            });
         }
+
+        console.log(getTimestamp(), ctx.callbackQuery.data, raid.getId());
 
         const userId = ctx.from.id;
         const name = ctx.from.first_name;
         const username = ctx.from.username;
 
         if (action === "join") {
-            handleJoin(raid, userId, name, username, icon);
-            return sendUpdateMessage(raidId, ctx, raid);
+            return handleJoin(raid, userId, name, username, icon, ctx);
 
         } else if (action === "leave") {
-            handleLeave(raid, userId, icon, ctx);
-            return sendUpdateMessage(raidId, ctx, raid);
+            return handleLeave(raid, userId, name, username, icon, ctx);
 
         } else if (action === "refresh") {
             const now = Date.now();
@@ -48,58 +53,90 @@ export function callback(bot) {
             // Salva il nuovo timestamp
             refreshCooldown.set(userId, now);
 
-            return sendUpdateMessage(raidId, ctx, raid);
+            return sendUpdateMessage(ctx, raid);
         }
     })
 };
 
-function handleJoin(raid, userId, name, username, icon) {
-    // Usa il metodo findPlayer della classe Raid
-    let players = raid.findPlayer(userId);
-
-    if (!players) {
-        // Aggiungi un nuovo player usando il metodo addPlayer
-        raid.addPlayer({ userId, name, username, icon, count: 1 });
-    } else {
-        // Aggiorna il player esistente
-        if (players.icon === icon) {
-            raid.updatePlayer(userId, { count: players.count + 1 });
-        } else {
-            raid.updatePlayer(userId, { icon, count: players.count + 1 });
-        }
-    }
-}
-
-function handleLeave(raid,  userId, icon, ctx) {
+function handleJoin(raid, userId, name, username, icon, ctx) {
     // Usa il metodo findPlayer della classe Raid
     const players = raid.findPlayer(userId);
 
     if (!players) {
-        return [icon, 0];
+        // Aggiungi un nuovo player usando il metodo addPlayer
+        raid.addPlayer({ userId, name, username, icon, count: 1 });
+        return sendUpdateMessage(ctx, raid);
+    } else {
+        // Aggiorna il player esistente
+        if (players.icon === icon) {
+            raid.updatePlayer(userId, { count: players.count + 1 });
+            return updateMessage(ctx, raid);
+        } else {
+            raid.updatePlayer(userId, { icon, count: players.count });
+            return updateMessage(ctx, raid);
+        }
     }
+}
 
+function handleLeave(raid, userId, name, username, icon, ctx) {
+    // Usa il metodo findPlayer della classe Raid
+    const players = raid.findPlayer(userId);
 
-    if (players.count > 1) {
+    if (!players) {
+        // Aggiungi un nuovo player usando il metodo addPlayer
+        raid.addPlayer({ userId, name, username, icon, count: 1 });
+        return sendUpdateMessage(ctx, raid);
+    } else if (players.count > 1) {
         // Decrementa il contatore
         raid.updatePlayer(userId, { count: players.count - 1 });
+        return updateMessage(ctx, raid);
     } else if (players.count === 1 && players.icon !== icon) {
-            // Aggiorna l'icona del giocatore
-            raid.updatePlayer(userId, { icon });
+        // Aggiorna l'icona del giocatore
+        raid.updatePlayer(userId, { icon });
+        return updateMessage(ctx, raid);
     } else {
         return ctx.answerCallbackQuery({ 
             text: "Non sei iscritto a questo raid.",
             show_alert: true
         });
     }
-
-    return [icon, players.count];
 }
 
-async function sendUpdateMessage(raidId, ctx, raid) {
+// solo modifica il messaggio raid
+async function updateMessage(ctx, raid) {
+    try {
+        // Invia il nuovo messaggio aggiornato
+        const newMessage = await ctx.api.editMessageText(
+            ctx.chat.id,
+            raid.getIdMessagge(),
+            await formatRaid(raid),
+            {
+                reply_markup: raidKeyboard(raid.getId()),
+                parse_mode: "Markdown",
+                disable_web_page_preview: true,
+            }
+            );
+
+        return ctx.answerCallbackQuery({
+            text: "🔄 Raid aggiornato!"
+        });
+
+    } catch (err) {
+        console.error(getTimestamp(), "Errore durante il refresh:", err);
+
+        return ctx.answerCallbackQuery({
+            text: "❌ Errore durante l'aggiornamento del raid.",
+            show_alert: true
+        });
+    }
+}
+
+// modifica e invio il nuovo messaggio raid aggiornato
+async function sendUpdateMessage(ctx, raid) {
     try {
         // Invia il nuovo messaggio aggiornato
         const newMessage = await ctx.reply(await formatRaid(raid), {
-            reply_markup: raidKeyboard(raidId),
+            reply_markup: raidKeyboard(raid.getId()),
             parse_mode: "Markdown",
             disable_web_page_preview: true
         });
@@ -118,7 +155,7 @@ async function sendUpdateMessage(raidId, ctx, raid) {
         });
 
     } catch (err) {
-        console.error("Errore durante il refresh:", err);
+        console.error(getTimestamp(), "Errore durante il refresh:", err);
 
         return ctx.answerCallbackQuery({
             text: "❌ Errore durante l'aggiornamento del raid.",

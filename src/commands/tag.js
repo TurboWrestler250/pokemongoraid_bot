@@ -1,5 +1,7 @@
 import { raids } from '../commands/raid.js';
 
+import { getTimestamp } from "../utils/timestamp.js";
+
 export function tagCommand(bot) {
     bot.command("tag", async (ctx) => {
         const flag = true;
@@ -26,8 +28,9 @@ export function tagCommand(bot) {
         const raid = raids.find(r => r.getIdMessagge() === message_id);
 
         if (!raid) {
-            console.log(`❌ Tentativo di tag su message_id: ${message_id}`);
+            console.log(getTimestamp(), `❌ Tentativo di tag su message_id: ${message_id}`);
             console.log(
+                getTimestamp(),
                 "ID Messaggio dei raid in memoria:",
                 raids.map(r => r.getIdMessagge())
             );

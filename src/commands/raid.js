@@ -7,6 +7,8 @@ import { findGymByKeywords } from "../utils/gyms.js";
 import { pinMessage } from "../utils/pinMessage.js";
 import { raidKeyboard } from "../utils/keyboards.js";
 
+import { getTimestamp } from "../utils/timestamp.js";
+
 export const raids = []; // Struttura dei raid memorizzati in memoria
 
 // import { fetchBosses } from '../ScrapedDuck/ScrapedDuck-mio.js';
@@ -57,7 +59,7 @@ export function raidCommand(bot) {
     // console.log("Palestra:", raids.get(raid.getId()).getGym());
     // console.log("ID:", raids.get(raid.getId()).getId());
 
-    console.log(`Raid creato: ${raid.getPokemon()} - ID: ${raid.getId()}`);
+    console.log(getTimestamp(), `Raid creato: ${raid.getPokemon()} - ID: ${raid.getId()}`);
     scheduleRaidClose(bot, ctx, raid, timePattern);
 
     const sendMessage = await ctx.reply(await formatRaid(raid), { 
@@ -71,7 +73,7 @@ export function raidCommand(bot) {
 
     await pinMessage(ctx, sendMessage.message_id);
 
-    console.log(`Associato Raid ${raid.getId()} al messaggio ${raid.getIdMessagge()}`);
+    console.log(getTimestamp(), `Associato raid ${raid.getId()} al messaggio ${raid.getIdMessagge()}`);
 
     // console.log(`Raid appena creato:`, typeof(raid), raid.toJSON());
     // console.log(`Raids saltati in memoria`, typeof(raids), JSON.stringify(raids, null, 2));
@@ -109,7 +111,7 @@ function scheduleRaidClose(bot, ctx, raid, timePattern) {
   // Salva il timeout nel raid (se vuoi poterlo cancellare in seguito)
   // Nota: non puoi salvare timeout nella classe con proprietà private
   // Considera di usare una Map esterna per i timeout
-  console.log(`Raid ${raid.getId()} sarà chiuso tra ${Math.round(delay / 60000)} minuti`);
+  console.log(getTimestamp(), `Raid ${raid.getId()} sarà chiuso tra ${Math.round(delay / 60000)} minuti`);
 }
 
 // function updateRaidEnd(newEnd) {
@@ -129,7 +131,7 @@ async function closeRaid(bot, ctx, raid) {
   const raidId = raid.getId();
   const messageId = raid.getIdMessagge();
 
-  console.log(`Chiusura raid ${raidId}...`);
+  console.log(getTimestamp(), `Chiusura raid ${raidId}...`);
 
   if (messageId) {
     try {
@@ -148,10 +150,10 @@ async function closeRaid(bot, ctx, raid) {
 
       // Rimuove il messaggio dai messaggi fissati
       await ctx.unpinChatMessage(messageId);
-      console.log(`Messaggio ${messageId} rimosso dai messaggi fissati`);
+      console.log(getTimestamp(), `Messaggio ${messageId} rimosso dai messaggi fissati`);
 
     } catch (err) {
-      console.error(`Errore durante la chiusura del raid ${raidId}:`, err);
+      console.error(getTimestamp(), `Errore durante la chiusura del raid ${raidId}:`, err);
     }
   }
 
@@ -159,5 +161,5 @@ async function closeRaid(bot, ctx, raid) {
   // raids.delete(raidId);
   // raidMessageMap.delete(raidId);
   
-  console.log(`Raid ${raidId} eliminato dalla memoria`);
+  console.log(getTimestamp(), `Raid ${raidId} eliminato dalla memoria`);
 }

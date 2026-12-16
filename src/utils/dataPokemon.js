@@ -1,3 +1,5 @@
+import { getTimestamp } from "../utils/timestamp.js";
+
 export async function dataPokemon(pokemon) {
     if (pokemon === "shaymin") pokemon = "shaymin-land";
     if (pokemon === "deoxys") pokemon = "deoxys-normal";
@@ -13,7 +15,7 @@ export async function dataPokemon(pokemon) {
         const dataPokemon = await res.json();
         return dataPokemon;
     } catch (err) {
-        console.error("Errore durante la chiamata API per numero di pokedex: ", err);
+        console.error(getTimestamp(), "Errore durante la chiamata API per numero di pokedex: ", err);
         return ctx.answerCallbackQuery({ 
             text: "❌ Pokémon non trovato nel database", 
             show_alert: true 

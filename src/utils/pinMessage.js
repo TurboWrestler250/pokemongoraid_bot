@@ -1,3 +1,5 @@
+import { getTimestamp } from "../utils/timestamp.js";
+
 export async function pinMessage(ctx, messageId) {
   const warning =
     `Non ho i permessi per fissare questo messaggio ${messageId} nella chat. È possibile modificare questo valore nella lista permessi`;
@@ -32,7 +34,7 @@ export async function pinMessage(ctx, messageId) {
     return true;
 
   } catch (err) {
-    console.error(`Errore durante il pin del messaggio ${messageId}:`, err);
+    console.error(getTimestamp(), `Errore durante il pin del messaggio ${messageId}:`, err);
 
     await ctx.reply(warning);
     return false;
