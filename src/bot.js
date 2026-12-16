@@ -11,6 +11,7 @@ export const commands = ["raid", "raids", "info", "tag"];
 import { noteCommand } from "./commands/note.js";
 import { raidCommand } from "./commands/raid.js";
 import { raidsCommand } from "./commands/raids.js";
+import { deleteCommand } from "./commands/delete.js";
 import { tagCommand } from "./commands/tag.js";
 import { infoCommand } from "./commands/info.js";
 
@@ -56,57 +57,12 @@ bot.catch((err) => {
 // COMANDI del bot
 await listenerCommands(bot);
 raidCommand(bot);
-// raidsCommand(bot);
+callback(bot);
 tagCommand(bot);
 noteCommand(bot);
-callback(bot);
+deleteCommand(bot);
+// raidsCommand(bot);
 infoCommand(bot);
-
-bot.command("d", async (ctx) => {
-  if (!ctx.message?.reply_to_message) {
-    return ctx.reply("❌ Devi rispondere a un messaggio con /d per eliminarlo.");
-  }
-
-  const repliedMessageId = ctx.message.reply_to_message.message_id;
-
-  try {
-    // Elimina il messaggio a cui l'utente ha risposto
-    await ctx.api.deleteMessage(ctx.chat.id, repliedMessageId);
-
-    // Elimina anche il comando /delete
-    await ctx.deleteMessage();
-
-    // Manda un messaggio di conferma
-    await ctx.reply(`✅ Messaggio con ID ${repliedMessageId} eliminato con successo.`);
-  } catch (err) {
-    console.error(getTimestamp(), "Errore:", err);
-    await ctx.reply("⚠️ Non sono riuscito a eliminare quel messaggio. Forse non ho i permessi?");
-  }
-});
-
-bot.command("delete", async (ctx) => {
-    const args = ctx.match?.split(" ") || [];
-    if (args.length < 1) {
-        return ctx.reply("Uso: /delete [ID del raid]");
-    }
-    const raidId = args[0];
-    const raid = raids.get(raidId);
-    if (!raid) {
-        return ctx.reply("Raid non trovato!");
-    }
-	const raidMessageId = raid.message_id;
-
-    // Prova a cancellare il messaggio del raid
-    try {
-        await ctx.api.deleteMessage(ctx.chat.id, raidMessageId);
-    } catch (err) {
-        console.error(getTimestamp(), "Errore cancellazione messaggio:", err);
-    	await ctx.reply("Errore durante la cancellazione del messaggio: " + err.description);
-    }
-
-    raids.delete(raidId);
-    await ctx.reply(`Raid ${raidId} eliminato con successo.`);
-});
 
 bot.start({ drop_pending_updates: true });
 console.log(getTimestamp(), "Bot avviato!");
